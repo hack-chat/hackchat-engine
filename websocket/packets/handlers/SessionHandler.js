@@ -29,7 +29,7 @@ class SessionHandler extends AbstractHandler {
     const response = client.events.Session.handle(packet);
 
     if (client.myUser && packet.channels) {
-      client.myUser.channels = new Set(packet.channels);
+      packet.channels.forEach((c) => client.myUser.channels.add(c));
     }
 
     /**
