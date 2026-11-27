@@ -18,12 +18,12 @@ class CaptchaHandler extends AbstractHandler {
     /**
       * Emitted when a captcha is encountered
       * @event Client#gotCaptcha
-      * @param {Captcha} captcha The captcha data
+      * @param {CaptchaStruct} captcha The captcha data
       */
-    client.emit(Events.CHANNEL_CAPTCHA, response);
+    client.emit(Events.CHANNEL_CAPTCHA, response.captchaData);
 
     // Emit debug info
-    client.emit(Events.DEBUG, `[${Events.CHANNEL_CAPTCHA}]: ${packet}`);
+    client.emit(Events.DEBUG, `[${Events.CHANNEL_CAPTCHA}]: ${JSON.stringify(packet)}`);
   }
 }
 

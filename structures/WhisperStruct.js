@@ -29,9 +29,15 @@ class WhisperStruct {
   setup(data) {
     /**
       * The channel the event occured in
-      * @type {User}
+      * @type {string}
       */
     this.channel = data.channel;
+
+    /**
+      * The user id who sent the whisper
+      * @type {number}
+      */
+    this.fromId = data.from;
 
     /**
       * The user who sent the whisper
@@ -40,16 +46,16 @@ class WhisperStruct {
     this.from = this.client.users.find((val) => val.userid === data.from);
 
     /**
-      * Invite was sent by this client
+      * Whisper was sent by this client
       * @type {boolean}
       */
     this.fromMe = false;
-    if (data.from === this.client.myUser.userid) {
+    if (this.client.myUser && data.from === this.client.myUser.userid) {
       this.fromMe = true;
     }
 
     /**
-      * The user who got the invite
+      * The user who got the whisper
       * @type {User}
       */
     this.to = this.client.users.find((val) => val.userid === data.to);
@@ -62,7 +68,7 @@ class WhisperStruct {
 
     /**
       * The timestamp the whisper was sent at
-      * @type {number}
+      * @type {Date}
       */
     this.timestamp = new Date();
   }
@@ -83,18 +89,25 @@ class WhisperStruct {
     * @example
     * // Replying to a whisper:
     * incomingWhisper.reply('This has been whispered')
-    *   .then(sent => console.log(`Sent a whisper to ${sent.user}`))
+    *   .then(sent => console.log(`Sent a whisper to ${sent.from}`))
     *   .catch(console.error);
     */
   reply(text) {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
+      const targetUserId = this.from ? this.from.userid : this.fromId;
+      if (typeof targetUserId !== 'number') {
+        reject(new Error('Cannot reply to whisper: missing target userid'));
+        return;
+      }
+
       this.client.ws.send({
         cmd: OPCodes.WHISPER,
         channel: this.channel,
+        userid: targetUserId,
         text,
       });
       resolve(this);
-    }).catch((e) => Promise.reject(e));
+    });
   }
 
   /**

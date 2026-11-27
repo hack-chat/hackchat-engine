@@ -30,7 +30,7 @@ class Invite {
       * @type {boolean}
       */
     this.fromMe = false;
-    if (data.from === this.client.myUser.userid) {
+    if (this.client.myUser && data.from === this.client.myUser.userid) {
       this.fromMe = true;
     }
 

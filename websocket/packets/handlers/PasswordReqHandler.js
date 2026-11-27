@@ -20,7 +20,7 @@ class PasswordReqHandler extends AbstractHandler {
       * @event Client#gotPasswordReq
       * @param {PasswordReqStruct} passwordReqData The password request data
       */
-    client.emit(Events.CHANNEL_PASSWORD_REQ, response);
+    client.emit(Events.CHANNEL_PASSWORD_REQ, response.passwordReqData);
 
     // Emit debug info
     client.emit(Events.DEBUG, `[${Events.CHANNEL_PASSWORD_REQ}]: ${JSON.stringify(packet)}`);

@@ -1,5 +1,4 @@
 {
-  "_from": "hackchat-engine@^1.0.9",
   "_inBundle": false,
   "_integrity": "sha512-uxyU4HBAs8L4hQktdtvTP/3drbJHQvjkeQDdonglAffHIPtZ1pgU9W/ScNXNCFEyqDAo/QSVikfXp0wMmLtzeQ==",
   "_location": "/hackchat-engine",
@@ -18,10 +17,8 @@
     "#USER",
     "/"
   ],
-  "_resolved": "https://registry.npmjs.org/hackchat-engine/-/hackchat-engine-1.0.9.tgz",
   "_shasum": "536ea142dbfca44d3853c5767b7797c303642cdb",
   "_spec": "hackchat-engine@^1.0.9",
-  "_where": "C:\\Users\\Owner\\Documents\\GitHub\\hcClientBeta",
   "author": {
     "name": "Marzavec"
   },
@@ -47,7 +44,7 @@
     "client"
   ],
   "type": "module",
-  "license": "WTFPL",
+  "license": "MIT",
   "main": "index.js",
   "name": "hackchat-engine",
   "repository": {

@@ -14,9 +14,11 @@ const CONFIG = {
 
 // init
 let sessionToken = null;
+let isJoined = false;
 
 const client = new Client({
   ws: { gateway: CONFIG.gateway },
+  isBot: true,
   debug: false, // set to true to see internal debug logs
   session: sessionToken,
 });
@@ -35,8 +37,8 @@ client.on(Events.CONNECTED, () => {
 });
 
 /**
-  * Fired when the server provides a session token
-  * This is the "login success" event
+  * Fired whenever the server issues or updates a session token
+  * (initial connect, join, leave, nick/color change, wallet connect, etc.)
   */
 client.on(Events.SESSION, (payload) => {
   if (payload.token) {
@@ -44,7 +46,19 @@ client.on(Events.SESSION, (payload) => {
     console.log(`[Session] Token received: ${payload.token.substring(0, 10)}...`);
   }
 
-  // join the home channel once we have a session
+  if (typeof payload.wallet !== 'undefined') {
+    console.log(`[Session] Wallet state: ${payload.wallet || 'Disconnected'}`);
+  }
+
+  // guard against re-joining on mid-session token refreshes or restored sessions
+  const inHomeChannel = Array.isArray(payload.channels)
+    && payload.channels.includes(CONFIG.homeChannel);
+
+  if (isJoined || inHomeChannel) {
+    isJoined = true;
+    return;
+  }
+
   console.log(`[System] Joining ${CONFIG.homeChannel}...`);
   client.join(CONFIG.botName, CONFIG.password, CONFIG.homeChannel);
 });
@@ -60,6 +74,7 @@ client.on(Events.READY, () => {
   * Fired when the socket disconnects
   */
 client.on(Events.DISCONNECT, (event) => {
+  isJoined = false;
   console.log(`[Connection] Disconnected. Code: ${event.code}`);
 });
 
@@ -67,6 +82,7 @@ client.on(Events.DISCONNECT, (event) => {
   * Fired when the client attempts to auto-reconnect
   */
 client.on(Events.RECONNECTING, () => {
+  isJoined = false;
   console.log('[Connection] Connection lost. Attempting to reconnect...');
 });
 
@@ -79,6 +95,7 @@ client.on(Events.RECONNECTING, () => {
   * Contains the channel name and the initial list of users
   */
 client.on(Events.ONLINE_SET, (payload) => {
+  isJoined = true;
   console.log(`[Channel] Joined '${payload.channel}'. Users: ${payload.users.length}`);
 
   // optional: announce arrival
@@ -95,8 +112,8 @@ client.on(Events.USER_JOIN, (user) => {
 /**
   * Fired when a user leaves a channel
   */
-client.on(Events.USER_LEAVE, (user) => {
-  console.log(`[Presence] ${user.username} left ${user.channel}.`);
+client.on(Events.USER_LEAVE, ({ user, channel }) => {
+  console.log(`[Presence] ${user ? user.username : 'Unknown'} left ${channel}.`);
 });
 
 /**
@@ -128,13 +145,16 @@ client.on(Events.CHANNEL_INFO, (info) => {
   * Fired on standard chat messages
   */
 client.on(Events.NEW_MESSAGE, (msg) => {
-  // ignore our own messages
-  if (msg.user.username === CONFIG.botName) return;
+  // ignore empty payloads or our own messages
+  if (!msg.content || !msg.user || msg.user.username === CONFIG.botName) return;
 
   console.log(`[Chat][${msg.channel}] ${msg.user.username}: ${msg.content}`);
 
+  const args = msg.content.trim().split(' ');
+  const command = args[0].toLowerCase();
+
   // example command handling
-  if (msg.content === '!ping') {
+  if (command === '!ping') {
     client.say(msg.channel, `@${msg.user.username} Pong!`);
   }
 });

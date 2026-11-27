@@ -36,6 +36,13 @@ class SessionStruct {
       * @type {string}
       */
     this.token = data.token;
+
+    /**
+      * Optional wallet connection info
+      * string = verified, false = disconnected, undefined = unchanged
+      * @type {string|boolean|undefined}
+      */
+    this.wallet = data.wallet;
   }
 }
 

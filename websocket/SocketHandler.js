@@ -241,6 +241,8 @@ class SocketHandler extends EventEmitter {
     this.ws = null;
     this.status = Status.DISCONNECTED;
     this.packetQueue.remaining = this.packetQueue.total;
+    this.reconnectTimer = null;
+
     return true;
   }
 
@@ -255,7 +257,7 @@ class SocketHandler extends EventEmitter {
     try {
       data = JSON.parse(event.data);
     } catch (err) {
-      this.emit('debug', err);
+      this.debug(err);
       return false;
     }
 
@@ -307,15 +309,15 @@ class SocketHandler extends EventEmitter {
     * Force attempt to re-establish a connection, with delay
     */
   reconnect() {
-    this.debug('[socket handler] Forcing reconnect in 5.5 seconds');
+    if (this.reconnectTimer) return;
 
-    /**
-      * Emitted when the client tries to reconnect
-      * @event Client#reconnecting
-      */
+    this.debug('[socket handler] Forcing reconnect in 5.5 seconds');
     this.client.emit(Events.RECONNECTING);
 
-    this.connect(this.gateway, 5500, true);
+    this.reconnectTimer = this.client.setTimeout(() => {
+      this.reconnectTimer = null;
+      this.connect(this.gateway, 0, true);
+    }, 5500);
   }
 
   /**

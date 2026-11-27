@@ -15,7 +15,10 @@ class Chat extends AbstractEvent {
     const { client } = this;
     const user = client.users.get(data.userid);
     const message = new MessageStruct(user, data, client);
-    user.setLastMessage(message);
+
+    if (user) {
+      user.setLastMessage(message);
+    }
 
     return {
       message,

@@ -4,6 +4,7 @@ import {
   Events,
   Errors,
   OPCodes,
+  Status,
 } from './util/Constants.js';
 import Util from './util/Util.js';
 import SocketController from './websocket/SocketController.js';
@@ -103,7 +104,7 @@ class Client extends EventEmitter {
     * @readonly
     */
   get status() {
-    return this.ws.connection.status;
+    return this.ws.connection ? this.ws.connection.status : Status.IDLE;
   }
 
   /**

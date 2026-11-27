@@ -167,7 +167,7 @@ class User {
     * @readonly
     */
   get hash() {
-    return this.userHash;
+    return this.userhash;
   }
 
   /**
@@ -230,7 +230,7 @@ class User {
     * @readonly
     */
   get tag() {
-    return `@${this.username}${this.usertrip !== null ? `#${this.usertrip}` : ''}`;
+    return `@${this.username}${this.usertrip ? `#${this.usertrip}` : ''}`;
   }
 
   /**
